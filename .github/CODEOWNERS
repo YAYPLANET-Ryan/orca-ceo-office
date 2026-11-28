@@ -1,5 +1,5 @@
 # Product source remains owned by its normal reviewers; localization inputs need focused review.
-/src/renderer/src/i18n/locales/ @brennanb2025
-/config/scripts/*localization*.mjs @brennanb2025
-/config/scripts/*locale*.mjs @brennanb2025
-/config/i18next.config.ts @brennanb2025
+/src/renderer/src/i18n/locales/ @YAYPLANET-Ryan
+/config/scripts/*localization*.mjs @YAYPLANET-Ryan
+/config/scripts/*locale*.mjs @YAYPLANET-Ryan
+/config/i18next.config.ts @YAYPLANET-Ryan
