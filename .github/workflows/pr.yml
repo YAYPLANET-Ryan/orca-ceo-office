@@ -1353,12 +1353,6 @@ jobs:
           config/scripts/desktop-distribution/nsis/nsis-process-check.test.mjs
           config/scripts/performance/idle-cpu/idle-cpu-process-sampling.test.mjs
 
-      - name: Stamp the CEO review package
-        if: github.repository == 'YAYPLANET-Ryan/orca-ceo-office'
-        env:
-          ORCA_RECOVERY_SOURCE: ${{ github.event.pull_request.head.sha }}
-        run: node .github/scripts/stamp-ceo-build.mjs
-
       - name: Resolve the Windows Rust build scope
         id: rust-scope
         shell: bash
@@ -1440,59 +1434,6 @@ jobs:
 
       - name: Smoke packaged CLI
         run: node config/scripts/desktop-distribution/runtime-verification/smoke-packaged-cli.mjs --app-dir=dist/win-unpacked
-
-      - name: Build the CEO review installer without publishing
-        if: github.repository == 'YAYPLANET-Ryan/orca-ceo-office'
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: pnpm exec electron-builder --config config/electron-builder.config.cjs --prepackaged dist/win-unpacked --win nsis --publish never --config.nsis.artifactName=orca-ceo-setup.exe --config.nsis.runAfterFinish=false
-
-      - name: Verify and record the CEO installer files
-        id: ceo-manifest
-        if: github.repository == 'YAYPLANET-Ryan/orca-ceo-office'
-        env:
-          ORCA_RECOVERY_SOURCE: ${{ github.event.pull_request.head.sha }}
-        run: node .github/scripts/write-ceo-installer-manifest.mjs
-
-      - name: Download the pinned protocol55 fallback installer
-        if: github.repository == 'YAYPLANET-Ryan/orca-ceo-office'
-        uses: actions/download-artifact@v8
-        with:
-          repository: YAYPLANET-Ryan/orca-ceo-office
-          run-id: 42221599759
-          name: orca-ceo-windows-e0048b332ac8d54c9612822f54323e4a825f5542-attempt-1
-          github-token: ${{ github.token }}
-          path: dist/protocol55-fallback
-
-      - name: Download the pinned legacy protocol36 reference
-        if: github.repository == 'YAYPLANET-Ryan/orca-ceo-office'
-        uses: actions/download-artifact@v8
-        with:
-          repository: YAYPLANET-Ryan/orca-ceo-office
-          run-id: 42156509379
-          name: session-recovery-windows-7896bd2618f62215ab0852f6618fb9d4ea8d6ede
-          github-token: ${{ github.token }}
-          path: dist/protocol36-reference
-
-      - name: Install and repair the CEO artifact on the disposable runner
-        if: github.repository == 'YAYPLANET-Ryan/orca-ceo-office'
-        timeout-minutes: 25
-        shell: pwsh
-        run: ./config/scripts/windows-release/Invoke-DisposableInstallerProbe.ps1 -ManifestPath dist/ceo-installer-manifest.json
-
-      - name: Retain the CEO review installer and hashes
-        if: always() && github.repository == 'YAYPLANET-Ryan/orca-ceo-office' && steps.ceo-manifest.outcome == 'success'
-        uses: actions/upload-artifact@v7
-        with:
-          name: orca-ceo-windows-${{ github.event.pull_request.head.sha }}-attempt-${{ github.run_attempt }}
-          path: |
-            dist/orca-ceo-setup.exe
-            dist/ceo-installer-manifest.json
-            dist/ceo-disposable-installer-proof.json
-            dist/ceo-protocol55-fallback-proof.json
-            dist/ceo-nsis-process-query-proof.json
-            dist/ceo-protocol36-upgrade-proof.json
-          if-no-files-found: error
 
   e2e:
     name: e2e
